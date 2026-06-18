@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sku-automation
+  labels:
+    app.kubernetes.io/part-of: sku-automation
+    environment: devqa

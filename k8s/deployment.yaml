@@ -1,0 +1,117 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sku-automation
+  namespace: sku-automation
+  labels:
+    app.kubernetes.io/name: sku-automation
+    app.kubernetes.io/component: web
+    environment: devqa
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: sku-automation
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: sku-automation
+        app.kubernetes.io/component: web
+        environment: devqa
+    spec:
+      # ── Security context (pod-level) ─────────────────────────
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+
+      containers:
+        - name: sku-automation
+          # TODO: Replace with your actual container registry path
+          image: <YOUR_REGISTRY>/sku-automation:latest
+          imagePullPolicy: Always
+
+          ports:
+            - name: http
+              containerPort: 8501
+              protocol: TCP
+
+          envFrom:
+            - configMapRef:
+                name: sku-automation-config
+
+          # ── Resource limits ────────────────────────────────────
+          # Chrome + Selenium are memory-heavy; tune based on load
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: "2"
+              memory: 3Gi
+
+          # ── Shared memory for Chrome (required) ────────────────
+          # Chrome uses /dev/shm for rendering; default 64MB is too small
+          volumeMounts:
+            - name: dshm
+              mountPath: /dev/shm
+            - name: screenshots
+              mountPath: /app/promo_screenshots
+            - name: tmp
+              mountPath: /tmp
+
+          # ── Probes ─────────────────────────────────────────────
+          startupProbe:
+            httpGet:
+              path: /_stcore/health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            failureThreshold: 12
+
+          livenessProbe:
+            httpGet:
+              path: /_stcore/health
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+          readinessProbe:
+            httpGet:
+              path: /_stcore/health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+          # ── Security context (container-level) ─────────────────
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false # Chrome needs writes
+            capabilities:
+              drop:
+                - ALL
+
+      volumes:
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Gi
+        - name: screenshots
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+
+      # Pull secret if using a private registry
+      # imagePullSecrets:
+      #   - name: registry-credentials
+
+      terminationGracePeriodSeconds: 30

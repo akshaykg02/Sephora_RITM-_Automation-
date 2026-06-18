@@ -1,0 +1,47 @@
+# ============================================================
+# Requirements for SKU Automation
+# Python >= 3.8 required (3.10+ recommended)
+# Install: pip install -r requirements.txt
+# Runs on: Windows, macOS, Linux (no OS-specific dependencies)
+# ============================================================
+
+# ── UI ───────────────────────────────────────────────────────
+streamlit>=1.37.0              # Web UI for the automation dashboard (fragments + scope="app")
+
+# ── Browser Automation ───────────────────────────────────────
+selenium>=4.0.0                # MUST be 4.x — code uses CDP commands
+                               # (execute_cdp_cmd, page_load_strategy="eager")
+                               # which do not exist in Selenium 3.x
+webdriver-manager>=4.0.0       # Auto-downloads the correct ChromeDriver binary
+                               # for the current OS (Windows / macOS / Linux).
+                               # No need to set CHROMEDRIVER_PATH unless you
+                               # want to override with a local binary.
+
+# ── Data Handling ────────────────────────────────────────────
+pandas>=2.0.0                  # MUST be 2.x — df.update() behaviour differs
+                               # in 1.x and would break result column writing
+numpy>=1.26.0                  # Numerical backend for pandas operations
+openpyxl>=3.1.0                # Required by pandas for .xlsx read/write
+                               # AND used directly in oh_snap_output.py
+                               # (Workbook, openpyxl.styles, openpyxl.utils)
+xlsxwriter>=3.1.0              # Excel writer engine used in oh_snap_output.py
+                               # (pd.ExcelWriter(..., engine="xlsxwriter"))
+
+# ── HTTP / API ───────────────────────────────────────────────
+requests>=2.31.0               # CMS metadata API calls in sku_engine.py
+                               # Handles product metadata prefetch from internal APIs
+
+# ── PDF Generation ───────────────────────────────────────────
+reportlab>=4.0.0               # PDF report generation in pdf_report.py
+                               # (Paragraph, Table, SimpleDocTemplate, etc.)
+
+# ── System Monitoring ────────────────────────────────────────
+psutil>=5.9.0                  # Memory + CPU stats in browser_pool.py
+                               # (shutdown_pool logging, get_pool_stats)
+
+# ── Standard Library (no install needed) ─────────────────────
+# The following are used across all files but ship with Python:
+#   re, time, json, math, random, pathlib, threading,
+#   multiprocessing, typing, logging, logging.handlers,
+#   concurrent.futures, gc, atexit, datetime,
+#   io, os, platform

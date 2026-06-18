@@ -1,0 +1,35 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sku-automation
+  namespace: sku-automation
+  labels:
+    app.kubernetes.io/name: sku-automation
+  annotations:
+    # TODO: Adjust annotations based on your ingress controller (nginx / traefik / ALB)
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "120"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "120"
+    # Streamlit uses WebSockets — these are required
+    nginx.ingress.kubernetes.io/proxy-http-version: "1.1"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      proxy_set_header Upgrade $http_upgrade;
+      proxy_set_header Connection "upgrade";
+spec:
+  ingressClassName: nginx
+  rules:
+    # TODO: Replace with your actual devqa hostname
+    - host: sku-automation.devqa.yourcompany.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: sku-automation
+                port:
+                  name: http
+  # Uncomment for TLS
+  # tls:
+  #   - hosts:
+  #       - sku-automation.devqa.yourcompany.com
+  #     secretName: sku-automation-tls

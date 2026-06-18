@@ -1,0 +1,80 @@
+# =============================================================================
+# systemd Service Unit — SKU Automation (Streamlit)
+# =============================================================================
+#
+# Install:
+#   cp sku-automation.service /etc/systemd/system/
+#   systemctl daemon-reload
+#   systemctl enable sku-automation
+#   systemctl start sku-automation
+#
+# Logs:
+#   journalctl -u sku-automation -f
+#
+# =============================================================================
+
+[Unit]
+Description=SKU Automation Dashboard (Streamlit + Selenium)
+Documentation=file:///opt/sku-automation/PRODUCTION_DEPLOYMENT_GUIDE.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=sku-automation
+Group=sku-automation
+
+# ── Working directory ────────────────────────────────────────────────────────
+WorkingDirectory=/opt/sku-automation
+
+# ── Environment file for secrets and configuration ───────────────────────────
+EnvironmentFile=/etc/sku-automation/env
+
+# ── Streamlit launch command ─────────────────────────────────────────────────
+ExecStart=/opt/sku-automation/venv/bin/streamlit run app.py \
+    --server.port=8501 \
+    --server.address=127.0.0.1 \
+    --server.headless=true \
+    --server.enableCORS=false \
+    --server.enableXsrfProtection=true \
+    --browser.gatherUsageStats=false \
+    --server.maxUploadSize=50
+
+# ── Restart policy ───────────────────────────────────────────────────────────
+Restart=on-failure
+RestartSec=10
+StartLimitBurst=5
+StartLimitIntervalSec=300
+
+# ── Resource limits ──────────────────────────────────────────────────────────
+# Each headless Chrome instance uses ~1.5 GB; 3 parallel = ~4.5 GB + app overhead
+LimitNOFILE=65536
+LimitNPROC=4096
+
+# ── Security hardening ──────────────────────────────────────────────────────
+# Prevent writes outside allowed paths
+ReadWritePaths=/opt/sku-automation/promo_screenshots
+ReadWritePaths=/opt/sku-automation/logs
+ReadWritePaths=/opt/sku-automation/cms_pid_cache.json
+ReadWritePaths=/tmp
+# Allow /dev/shm for Chrome shared memory
+ReadWritePaths=/dev/shm
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+# ── Logging ──────────────────────────────────────────────────────────────────
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=sku-automation
+
+# ── Graceful shutdown ────────────────────────────────────────────────────────
+# Give Chrome processes time to terminate cleanly
+TimeoutStopSec=30
+KillMode=mixed
+KillSignal=SIGTERM
+
+[Install]
+WantedBy=multi-user.target

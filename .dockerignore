@@ -1,0 +1,51 @@
+# Version control
+.git
+.gitignore
+
+# Python
+__pycache__
+*.pyc
+*.pyo
+*.egg-info
+.eggs
+dist
+build
+*.egg
+
+# Virtual environments
+.venv
+venv
+env
+
+# IDE / Editor
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# Test / CI
+.pytest_cache
+tests/
+htmlcov
+.coverage
+.tox
+
+# Docker
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# K8s manifests
+k8s/
+
+# Logs & temp files
+*.log
+sku_automation.log
+
+# Backup files
+*.bak
+
+# OS files
+Thumbs.db
+.DS_Store
