@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: sku-automation
+  namespace: sku-automation
+  labels:
+    app.kubernetes.io/name: sku-automation
+    app.kubernetes.io/component: web
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: sku-automation
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
